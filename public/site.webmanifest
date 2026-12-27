@@ -1,7 +1,7 @@
 {
   "name": "Tiny Tarmac: Weak Bridge",
   "short_name": "Weak Bridge",
-  "description": "It’ll hold.",
+  "description": "Are you sure it’ll hold?",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

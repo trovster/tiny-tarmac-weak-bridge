@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "It’ll hold.",
+  "description": "Are you sure it’ll hold?",
   "engines": {
     "node": ">=24"
   },

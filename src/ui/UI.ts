@@ -47,7 +47,7 @@ export class UI {
           <div class="tools-row" role="toolbar" aria-label="Materials">${(['road', 'timber', 'steel', 'cable'] as const).map(tool).join('')}
             <button class="tool bin" data-tool="bin" aria-pressed="false" aria-label="Take beams out">${icons.bin}</button>
             <button class="tool undo" aria-label="Undo">${icons.undo}</button></div>
-          <button class="go"><b></b><small><kbd>Enter</kbd></small></button>
+          <button class="go"><b></b></button>
         </div>
       </section>
       <nav class="tools" aria-label="Game controls"><button class="mute"></button><button class="pause" aria-label="Pause">${icons.pause}</button></nav>
@@ -163,7 +163,7 @@ export class UI {
     this.price(bridge)
     this.root.querySelectorAll<HTMLElement>('.tool[data-tool]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.tool === tool)))
     this.$<HTMLButtonElement>('.undo').disabled = !bridge.canUndo
-    this.field.classList.toggle('erasing', tool === 'bin')
+    this.field.classList.toggle('erasing', tool === 'bin'); this.$('.go').setAttribute('aria-disabled', String(!bridge.joined)) // still pressed, to be told why
   }
   /** Called every frame while the truck crosses: how near the worst beam is to breaking. */
   strain(share: number) {

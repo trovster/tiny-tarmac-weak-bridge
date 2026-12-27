@@ -1,6 +1,6 @@
 # Tiny Tarmac: Weak Bridge artwork
 
-The tagline is **It’ll hold.** and the brand background is `#2a2350` (the page, splash, theme colour and icons). All the Arcade games share that purple; the main games are charcoal, `#26272d`.
+The tagline is **Are you sure it’ll hold?** and the brand background is `#2a2350` (the page, splash, theme colour and icons). All the Arcade games share that purple; the main games are charcoal, `#26272d`.
 
 ```sh
 npm run artwork      # needs Chrome or Playwright's headless Chromium (CHROME_BIN to point elsewhere), and Pillow for the launch images

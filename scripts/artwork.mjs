@@ -65,7 +65,7 @@ const capture = async (file, format, width, height, logo, view) => {
   await run(`(async () => {
     const { parse } = await import('/src/game/Bridge.ts')
     game.renderer.setAnimationLoop(null); game.ui.root.style.display = 'none'
-    game.pose(1, parse('road 0,0 2,0 4,0 6,0; timber 0,0 1,-1 2,0 3,-1 4,0 5,-1 6,0; timber 1,-1 3,-1 5,-1'), 3.75)
+    game.pose(1, parse('road 0,0 2,0 4,0 6,0; timber 0,0 1,-1 2,0 3,-1 4,0 5,-1 6,0; timber 1,-1 3,-1 5,-1'), 3.47)
     game.ratio = 2; game.view = ${JSON.stringify(view)}; ${logo} && (game.scene.getObjectByName("sign").visible = false); const look = game.look; game.look = () => look.call(game, 0); game.resize()
     ${logo ? `const el = document.createElement('div'); el.innerHTML = ${JSON.stringify(LOGO)}; el.style.cssText = 'position:absolute;left:3.5%;top:50%;translate:0 -50%;width:47%;filter:drop-shadow(0 8px 0 #0004)'; document.getElementById('app').append(el)` : ''}
   })()`)

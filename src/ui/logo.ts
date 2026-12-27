@@ -34,5 +34,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 640" role="img" a
     ${BADGE}
     <path fill="#5fe3b5" stroke="#26272d" stroke-width="8" stroke-linejoin="round" d="M130 414h772l-14 102H114z"/>
     <text x="500" y="499" text-anchor="middle" ${FONT} font-size="96" fill="#26272d" textLength="700" lengthAdjust="spacingAndGlyphs">WEAK BRIDGE</text>
-    <text x="500" y="588" text-anchor="middle" ${FONT} font-size="42" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">It’ll hold.</text>
+    <text x="500" y="588" text-anchor="middle" ${FONT} font-size="42" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Are you sure it’ll hold?</text>
   </g></svg>`

@@ -13,8 +13,8 @@ import { loadBridge, loadMuted, loadRecord, saveBridge, saveMuted, saveRecord } 
 import { SIDE, Valley } from './Valley'
 
 const FOV = 18, MARGIN = 5.5
-/** Which levels to show behind the title. */
-const SHOW = [3, 1, 6, 4]
+/** The level behind the title. */
+const TITLE = 3
 const NO: Partial<Record<Refusal, string>> = { money: 'That’s over the budget', steep: 'Too steep for a road', clear: 'Keep that clear', ground: 'You can’t build through that' }
 const FELL = ['It didn’t hold', 'That’s going in the report', 'It was fine this morning', 'Technically, it’s a boat now', 'The sign did say']
 export type Tool = Material | 'bin'
@@ -44,7 +44,6 @@ export class Game {
   private erasing = false
   private cursor?: Point
   private snapped: Beam[] = []
-  private shows = 0
   private slowmo = 0
   private wait = 0
   private creak = 0
@@ -60,7 +59,7 @@ export class Game {
 
   constructor(canvas: HTMLCanvasElement, parent: HTMLElement) {
     this.canvas = canvas
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.renderer.localClippingEnabled = true
     this.light = new Light(this.scene, this.renderer); this.valley = new Valley(this.scene, this.light)
     this.ui = new UI(parent, {
       start: n => this.start(n), next: () => this.start(this.next), go: () => this.go(), tool: t => this.choose(t), undo: () => this.undo(), clear: () => this.wipe(), rebuild: () => this.build(),
@@ -79,7 +78,7 @@ export class Game {
     }, (x, y) => this.place(x, y))
     const { signal } = this.controller, sizer = new ResizeObserver(() => this.resize())
     sizer.observe(canvas); signal.addEventListener('abort', () => sizer.disconnect())
-    const away = () => { if (this.mode === 'send' && !this.paused) this.pause() }
+    const away = () => { if ((this.mode === 'build' || this.mode === 'send') && !this.paused) this.pause() }
     addEventListener('blur', away, { signal }); document.addEventListener('visibilitychange', () => { if (document.hidden) away() }, { signal })
     const wake = () => { if (this.mode !== 'title') this.wake() }
     addEventListener('pointerdown', wake, { signal }); addEventListener('keydown', wake, { signal })
@@ -117,15 +116,10 @@ export class Game {
   private wake() { try { this.sound ??= new Sound(this.muted); this.sound.wake() } catch { /* sound is optional */ } }
   private mute() { this.muted = !this.muted; saveMuted(this.muted); this.sound?.setMuted(this.muted); this.ui.muted(this.muted) }
 
-  /** Trucks cross behind the title. Every third bridge has lost something it needed. */
+  /** A truck crosses behind the title, over and over. */
   title() {
-    this.mode = 'title'; this.paused = false; this.haptics.stop(); this.sound?.engine(0)
-    this.ui.title(this.next); this.show()
-  }
-  private show() {
-    this.index = SHOW[this.shows % SHOW.length]
-    const { level } = this, weak = this.shows++ % 3 === 2, beams = weak ? level.answer.filter((b, i, all) => b.m === 'road' || i !== all.findIndex(e => e.m !== 'road')) : level.answer
-    this.valley.open(level, this.index); this.cross(beams); this.look(1)
+    this.mode = 'title'; this.paused = false; this.haptics.stop(); this.sound?.engine(0); this.index = TITLE
+    this.ui.title(this.next); this.valley.open(this.level, TITLE); this.look(1); this.cross(this.level.answer)
   }
   start(index: number) {
     this.index = index; this.wake(); this.sound?.play('tap')
@@ -250,11 +244,16 @@ export class Game {
   private go() {
     if (this.mode === 'send') { if (this.run?.phase !== 'across') this.build(); return }
     if (this.mode !== 'build') return
+    if (!this.bridge.joined) { this.sound?.play('no'); this.ui.toast('There’s a bit of road missing', true); return }
     this.drop(); this.mode = 'send'; this.snapped = []; this.wait = 0
-    this.sound?.play('horn'); this.haptics.play([40, 50, 90]); this.ui.send(); this.ui.hint(''); this.ui.toast(this.bridge.joined ? '' : 'There’s a bit of road missing', true)
+    this.sound?.play('horn'); this.haptics.play([40, 50, 90]); this.ui.send(); this.ui.hint(''); this.ui.toast('')
     this.cross(this.bridge.beams)
   }
-  private cross(beams: readonly Beam[]) { this.run = new Crossing(this.level, beams); this.accumulator = this.slowmo = 0; this.wait = 0; this.last = performance.now(); this.valley.send(this.run) }
+  private cross(beams: readonly Beam[]) { this.run = new Crossing(this.level, beams); this.bring(this.run); this.accumulator = this.slowmo = 0; this.wait = 0; this.last = performance.now(); this.valley.send(this.run) }
+  /** Starts the trucks from just off the left of the screen. */
+  private bring(run: Crossing) { run.away = Math.max(0, run.trucks[0].front.x + this.valley.nose - this.edge(-1)) }
+  /** Where the road leaves the screen (m): -1 is on the left, and 1 on the right. The far side of it is a little further off, hence more than half. */
+  private edge(side: -1 | 1) { return this.view.x + side * this.view.unit * this.canvas.clientWidth * 0.55 }
   private react(e: CrossingEvent) {
     const live = this.mode === 'send', { valley, run } = this
     switch (e.type) {
@@ -264,10 +263,10 @@ export class Game {
         break
       case 'splash': valley.splash(e.x, e.y); this.shake = 1.1; if (live) { this.sound?.play('splash'); this.haptics.play([220, 60, 120]) } break
       case 'lost':
-        this.wait = live ? 1.1 : 3.4
-        if (live) { this.sound?.engine(0); this.ui.lost(e.why === 'stuck' ? 'It’s stuck' : this.snapped.length ? FELL[Math.floor(Math.random() * FELL.length)] : 'It needs road all the way across') }
+        this.wait = 1.1
+        if (live) { this.sound?.engine(0); this.ui.lost(e.why === 'stuck' ? 'It’s stuck' : this.snapped.length ? FELL[Math.floor(Math.random() * FELL.length)] : 'It folded. Triangles don’t') }
         break
-      case 'across': this.wait = live ? 0.9 : 1.6; if (live) this.sound?.play('horn'); break
+      case 'across': this.wait = 0.9; if (live) this.sound?.play('horn'); break
     }
   }
   private finish() {
@@ -289,7 +288,7 @@ export class Game {
     let pace = 1
     if (this.slowmo > 0) { this.slowmo -= dt; pace = 0.3 }
     if (run && this.mode !== 'results') this.advance(run, dt * pace)
-    this.light.update(dt); this.valley.update(dt * pace, this.time, this.run) // not `run`: the title may have moved on to another
+    this.light.update(dt); this.valley.update(dt * pace, this.time, run)
     this.shake *= Math.exp(-dt * 7)
     this.look(1 - Math.exp(-dt * 6)); this.draw(); this.adapt(raw)
   }
@@ -298,13 +297,14 @@ export class Game {
     while (this.accumulator >= STEP) { run.step(); this.accumulator -= STEP }
     for (const e of run.events.splice(0)) this.react(e)
     if (this.mode === 'send') {
-      const { strain } = run, moving = run.phase !== 'lost' && run.time > 1.1
-      this.ui.strain(strain); this.sound?.engine(moving ? 0.45 + Math.min(0.55, this.level.weight / 30) : 0)
+      const { strain } = run
+      this.ui.strain(strain); this.sound?.engine(run.phase !== 'lost' ? 0.45 + Math.min(0.55, this.level.weight / 30) : 0)
       if ((this.creak -= dt) < 0 && strain > 0.5 && run.phase === 'crossing') { this.sound?.play('creak', strain); this.creak = 0.75 - strain * 0.5 + Math.random() * 0.3; if (strain > 0.8) this.haptics.play([14]) }
     }
+    if (this.mode === 'title') { if (run.trucks.at(-1)!.rear.x - 2 > this.edge(1)) { run.again(); this.bring(run) } return }
     if (run.phase === 'crossing') return
     const before = this.wait; this.wait -= dt
-    if (before > 0 && this.wait <= 0) { if (this.mode === 'title') this.show(); else if (run.phase === 'across') this.finish() }
+    if (before > 0 && this.wait <= 0 && run.phase === 'across') this.finish()
   }
   private draw() { this.renderer.render(this.scene, this.camera) }
   /** Lowers the resolution, a step at a time, if the device can't keep up. */
@@ -314,7 +314,7 @@ export class Game {
   }
   /** For artwork and screenshots: a bridge on a level, with the truck so many seconds over it. */
   pose(index: number, beams: readonly Beam[], seconds: number) {
-    this.start(index); this.bridge = new Bridge(this.level, beams); this.refresh(); this.mode = 'send'; this.ui.send(); this.ui.toast(''); this.ui.hint(''); this.cross(this.bridge.beams)
+    this.start(index); this.bridge = new Bridge(this.level, beams); this.refresh(); this.mode = 'send'; this.ui.send(); this.ui.toast(''); this.ui.hint(''); this.cross(this.bridge.beams); this.run!.away = 0
     for (let t = 0; t < seconds; t += 1 / 60) { for (let i = 0; i < 16; i++) this.run!.step(); for (const e of this.run!.events.splice(0)) { this.snapped = []; this.react(e) } this.valley.update(1 / 60, t, this.run) }
     this.shake = this.slowmo = 0; this.ui.strain(this.run!.strain)
   }

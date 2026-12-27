@@ -1,9 +1,11 @@
 // The rules, and whether every level can be done. Nothing here draws anything.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Bridge, costOf, MATERIALS, metres, parse, same } from '../src/game/Bridge.ts'
+import { CLEAR, FLEET } from '../src/Boats.ts'
+import { Bridge, costOf, MATERIALS, metres, parse, same, SQUARE } from '../src/game/Bridge.ts'
 import { Crossing, send, STEP } from '../src/game/Crossing.ts'
 import { LEVELS } from '../src/game/Levels.ts'
+import { Batch } from '../src/Shapes.ts'
 
 const roads = (beams) => beams.filter((b) => b.m === 'road')
 LEVELS.forEach((level, i) => {
@@ -33,6 +35,24 @@ test('one level is split in two, by an island, and needs a road over both halves
 test('the same bridge always does the same thing, however it was built', () => {
   const level = LEVELS[1], strain = send(level, level.answer).strain
   assert.equal(send(level, [...level.answer].reverse().map(({ a, b, m }) => ({ a: b, b: a, m }))).strain, strain)
+})
+test('trucks come in from off the screen at a steady pace, and how far off makes no difference', () => {
+  const level = LEVELS[7], near = new Crossing(level, level.answer), far = new Crossing(level, level.answer)
+  far.away = 30
+  while (far.away) far.step()
+  while (near.trucks[0].front.x < 0) { near.step(); far.step() }
+  const [a, b] = near.trucks.map((t) => t.front)
+  assert.ok(Math.abs(a.vx - 4.5) < 0.2, `${a.vx} m/s`); assert.ok(Math.abs(a.x - b.x - 9.2) < 0.1, `${a.x - b.x} m apart`)
+  while (near.phase === 'crossing') { near.step(); far.step() }
+  assert.equal(far.phase, 'across'); assert.deepEqual(far.members.map((m) => m.worst), near.members.map((m) => m.worst))
+  near.again(); assert.equal(near.phase, 'crossing'); assert.ok(near.trucks[0].front.x < -9)
+})
+test('no boat is taller than it says, and there is always a choice of them that fit under the lowest beams', () => {
+  for (const c of FLEET) {
+    const b = new Batch(); c.build(b, 0xffffff); const g = b.geometry(); g.computeBoundingBox()
+    assert.ok(g.boundingBox.max.y <= c.tall, `${g.boundingBox.max.y} > ${c.tall}`); assert.equal(b.offset, undefined)
+  }
+  for (const l of LEVELS) assert.ok(FLEET.filter((c) => c.tall < (l.low - l.water) * SQUARE - CLEAR).length > 1 || l.width < 10, l.name)
 })
 test('cable only pulls', () => {
   const level = LEVELS[6], c = new Crossing(level, level.answer)

@@ -2,7 +2,7 @@
 
 # Tiny Tarmac: Weak Bridge
 
-> **It’ll hold.**
+> **Are you sure it’ll hold?**
 
 [![Play Tiny Tarmac: Weak Bridge](play-the-game.svg)](https://tiny-tarmac-weak-bridge.games.trovster.com)
 <br>
@@ -14,7 +14,7 @@ One of the Tiny Tarmac **Arcade** games: different games from the main series, s
 
 ## How to play
 
-Drag from a yellow bolt, or from the end of any beam, to put in another. The truck needs **road** all the way across. Everything else is there to hold the road up. When it looks about right, press **Send it**.
+Drag from a yellow bolt, or from the end of any beam, to put in another. The truck needs **road** all the way across, and won't set off without it. Everything else is there to hold the road up. When it looks about right, press **Send it**.
 
 | | Longest | Costs | |
 | --- | --- | --- | --- |
