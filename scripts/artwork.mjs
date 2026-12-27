@@ -71,7 +71,7 @@ const capture = async (file, format, width, height, logo, view) => {
   })()`)
   await sleep(300); await shot(file, format, 88)
 }
-await capture(join(ROOT, 'brand/artwork.webp'), 'webp', 2400, 1200, false, { x: 1.4, y: 0.4, unit: 17 / 1200 })
+await capture(join(ROOT, 'brand/artwork.webp'), 'webp', 2400, 1200, false, { x: -2.2, y: 0.4, unit: 17 / 1200 })
 await capture('img/og-image.jpg', 'jpeg', 1200, 630, true, { x: -1.4, y: 0.2, unit: 15.4 / 630 })
 await server.close(); ws.close()
 done()
