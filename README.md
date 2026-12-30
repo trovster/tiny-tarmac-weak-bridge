@@ -10,7 +10,7 @@
 
 There is a river in the way. Build a bridge with what the council can spare, send the truck, and watch the beams go from green to red. If one snaps, you'll know which. Then you're back at your bridge, just as you left it.
 
-One of the Tiny Tarmac **Arcade** games: different games from the main series, set in the same small world as [Tiny Tarmac](https://github.com/trovster/tiny-tarmac).
+One of the Tiny Tarmac **Arcade** games: different games from the main series, set in the same small world as [Tiny Tarmac](https://games.trovster.com/tiny-tarmac/).
 
 ## How to play
 
