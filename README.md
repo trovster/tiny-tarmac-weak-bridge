@@ -6,7 +6,7 @@
 
 [![Play Tiny Tarmac: Weak Bridge](play-the-game.svg)](https://tiny-tarmac-weak-bridge.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/tiny-tarmac-weak-bridge/)
+[Find out more](https://games.trovster.com/tiny-tarmac/weak-bridge/)
 
 There is a river in the way. Build a bridge with what the council can spare, send the truck, and watch the beams go from green to red. If one snaps, you'll know which. Then you're back at your bridge, just as you left it.
 
