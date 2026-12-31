@@ -19,6 +19,8 @@ export const ICON = truck(LOAD) + EXTRA
 const STICK = 'M832 126h118l18 74H814z'
 const BADGE = `<g stroke="#1d1e23" stroke-width="7" stroke-linejoin="round"><path fill="#8f949c" d="M882 70h18v58h-18z"/><circle cx="891" cy="52" r="30" fill="#5fe3b5"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" d="M874 48q3-12 14-14"/><path fill="#7a4fd0" d="${STICK}"/></g>
     <text x="891" y="181" text-anchor="middle" ${FONT} font-size="42" fill="#fff" textLength="122" lengthAdjust="spacingAndGlyphs">ARCADE</text>`
+/** The tagline, and again with a narrower outline: the wide one alone leaves see-through specks inside letters like o. The words are a little closer together than usual, or there would be more between them. */
+const outlined = (text: string) => text + text.replace('stroke-width="14"', 'stroke-width="7"')
 /** The title lockup: Tiny Tarmac's road-sign slabs and truck, with the Arcade badge and a plate for the game's name. */
 export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 640" role="img" aria-label="Tiny Tarmac: Weak Bridge">
   <g transform="rotate(-3 500 300)">
@@ -34,5 +36,5 @@ export const LOGO = `<svg class="logo-art" viewBox="0 -20 1000 640" role="img" a
     ${BADGE}
     <path fill="#5fe3b5" stroke="#26272d" stroke-width="8" stroke-linejoin="round" d="M130 414h772l-14 102H114z"/>
     <text x="500" y="499" text-anchor="middle" ${FONT} font-size="96" fill="#26272d" textLength="700" lengthAdjust="spacingAndGlyphs">WEAK BRIDGE</text>
-    <text x="500" y="588" text-anchor="middle" ${FONT} font-size="42" fill="#fff" stroke="#26272d" stroke-width="14" stroke-linejoin="round" paint-order="stroke">Are you sure it’ll hold?</text>
+    ${outlined(`<text x="500" y="588" text-anchor="middle" ${FONT} font-size="42" fill="#fff" stroke="#26272d" stroke-width="14" word-spacing="-3" stroke-linejoin="round" paint-order="stroke">Are you sure it’ll hold?</text>`)}
   </g></svg>`
